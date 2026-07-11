@@ -85,14 +85,22 @@ Add `--dry-run` to any command to print the exact HTTP request without sending i
 
 This repo's `skill/` folder is a ready-to-use Claude Code skill that teaches Claude how to
 drive the `bigtime` CLI (logging time, filing expenses, attaching receipts, resolving
-IDs via picklists). To install it:
+IDs via picklists). Install it with either approach:
+
+**Option A — symlink** (keeps it up to date with `git pull`):
 
 ```sh
 mkdir -p ~/.claude/skills
 ln -s "$(pwd)/skill" ~/.claude/skills/bigtime
 ```
 
-(Symlinking keeps it up to date with `git pull`; copying the folder instead works too.)
+**Option B — copy** (standalone, won't change until you re-copy):
+
+```sh
+mkdir -p ~/.claude/skills
+cp -r skill ~/.claude/skills/bigtime
+```
+
 Once installed, Claude Code will pick it up automatically — just ask it to log time or
 file an expense in BigTime.
 
