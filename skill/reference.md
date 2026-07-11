@@ -70,6 +70,14 @@ Field mapping for `time add`/`update`: `--hours` → `hours_in`, `--task` → `t
 Field mapping: `--cost` → `CostIN`, `--bill` → `CostBill`, `--units` → `Units`,
 `--task` → `TaskSID`, `--no-charge` → `NoCharge`, `--paid-by-co` → `PaidByCo`.
 
+**Bug: `--notes` → `notes` is wrong for expenses.** The CLI sends the description under a
+`notes` body key, but the API's expense model only reads/writes it as `Nt` (confirmed via
+`bigtime expense get <sid> --json`, which always returns the field as `Nt`). A POST with
+`notes` succeeds silently and the description is dropped — `Nt` comes back `""`. Workaround:
+pass the description with `--set Nt="..."` on both `expense add` and `expense update`
+instead of `--notes`. Not verified whether `time add`/`time update --notes` have the same
+bug — check with `bigtime time get <sid> --json` before relying on it there.
+
 ## Receipts
 
 | Command | Endpoint |
@@ -77,6 +85,18 @@ Field mapping: `--cost` → `CostIN`, `--bill` → `CostBill`, `--units` → `Un
 | `bigtime expense receipt upload <sid> <filePath>` | `POST /expense/receipt/{sid}` (multipart upload) |
 | `bigtime expense receipt get <sid>` | `GET /expense/receipt/{sid}` (returns a temporary download URL) |
 | `bigtime expense receipt delete <sid>` | `DELETE /expense/receipt/{sid}` |
+
+**Limitation: one receipt per expense, last upload wins.** The server stores receipts as a
+single blob per expense, keyed as `rcpt_<sid>`. Uploading a second file to a sid that
+already has a receipt *overwrites* it rather than adding a second attachment — there is no
+multi-receipt-per-expense support in this API. `expense get <sid>` exposes a boolean
+`HasReceipt`, not a count or list, which is consistent with "at most one." If a single
+expense line legitimately needs multiple receipts attached (e.g. a hotel folio plus
+room-charged meal receipts kept as one line item instead of being split out), merge the
+source files into one PDF locally and upload the merged PDF as that expense's one receipt.
+Plain image files can be converted to PDF pages with Pillow
+(`Image.open(path).convert('RGB').save(buf, format='PDF')`) and concatenated with an
+existing PDF using `pypdf.PdfWriter`/`PdfReader`.
 
 ## Error handling
 
