@@ -1,0 +1,25 @@
+{
+  "name": "bigtime-cli",
+  "version": "1.0.0",
+  "description": "Zero-dependency Node CLI for the BigTime v2 API (time entries, expenses, receipts, projects, picklists).",
+  "type": "module",
+  "engines": {
+    "node": ">=18"
+  },
+  "bin": {
+    "bigtime": "bin/bigtime.mjs"
+  },
+  "files": [
+    "bin",
+    "skill",
+    "README.md",
+    "LICENSE"
+  ],
+  "license": "MIT",
+  "keywords": [
+    "bigtime",
+    "cli",
+    "time-tracking",
+    "expenses"
+  ]
+}
