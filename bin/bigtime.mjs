@@ -272,7 +272,10 @@ async function cmdLogin(flags) {
   const email = flags.email || (await prompt('BigTime email: '));
   const password = flags.password || (await promptHidden('BigTime password: '));
 
-  const res = await request(config, 'POST', '/session', {
+  // Creating a new session must not carry a stale token/firm from a previous
+  // login — BigTime rejects the request outright if those headers are stale.
+  const loginConfig = { baseUrl: config.baseUrl };
+  const res = await request(loginConfig, 'POST', '/session', {
     body: { UserId: email, Pwd: password },
     flags,
   });
@@ -280,7 +283,7 @@ async function cmdLogin(flags) {
 
   let firm = res.firm;
   if (flags.firm) {
-    const firmRes = await request(config, 'POST', `/session/firm/${flags.firm}`, {
+    const firmRes = await request({ baseUrl: config.baseUrl, token: res.token }, 'POST', `/session/firm/${flags.firm}`, {
       body: { token: res.token },
       flags,
     });
